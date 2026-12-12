@@ -1,0 +1,114 @@
+<main class="workspace">
+  <div class="hero-media" aria-hidden="true">
+    <div class="hero-pattern"></div>
+    <div class="hero-veil"></div>
+    <div class="hero-grain"></div>
+  </div>
+
+  <section class="main-pane">
+    <header class="hero">
+      <div class="brand">
+        <img
+          class="brand-logo"
+          src="favicon-48.png"
+          width="48"
+          height="48"
+          alt="Logo asistent didactic"
+        />
+        <p class="badge">Curriculum RO · clasele CP–VIII</p>
+      </div>
+      <h1>
+        Asistent didactic.
+        <span class="accent">Primar și gimnaziu.</span>
+      </h1>
+      <p class="lede">
+        Programe școlare și unelte pentru profesori:
+        căutare în programă, aliniere lecție, fișă de lucru.
+      </p>
+    </header>
+
+    <div class="composer">
+      <label for="q">Întrebare</label>
+      <textarea
+        id="q"
+        rows="4"
+        [ngModel]="question()"
+        (ngModelChange)="question.set($event)"
+        [disabled]="chat.isLoading()"
+      ></textarea>
+      <div class="actions">
+        <button type="button" class="btn-main" (click)="ask()" [disabled]="chat.isLoading()">
+          {{ chat.isLoading() ? 'Se generează…' : 'Întreabă asistentul' }}
+        </button>
+        @if (chat.isLoading()) {
+          <button type="button" class="btn-ghost" (click)="stop()">Oprește</button>
+        }
+      </div>
+      @if (errorText(); as err) {
+        <p class="error" role="alert">{{ err }}</p>
+      }
+    </div>
+
+    <div class="main-scroll">
+      @if (chat.isLoading() || assistantText()) {
+        <section class="stream panel" [class.stream--live]="liveAnswerStreaming()">
+          <div class="stream-head">
+            <h2>Răspuns în timp real</h2>
+            @if (liveAnswerStreaming()) {
+              <span class="live-pill">în curs</span>
+            }
+          </div>
+          <div id="stream-scroll" class="stream-body">
+            @if (assistantText(); as text) {
+              <div class="stream-text">
+                <div class="md" [innerHTML]="displayAnswer(text) | markdown"></div>
+                <span
+                  id="stream-caret"
+                  class="caret"
+                  [class.caret--on]="liveAnswerStreaming()"
+                >▍</span>
+              </div>
+            } @else {
+              <p class="stream-wait">Se generează… pașii apar în dreapta.</p>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <footer class="meta">
+      <p>
+        @if (chat.isReceiving()) {
+          Se primesc date…
+        } @else if (chat.isGenerating()) {
+          Se generează răspunsul…
+        } @else {
+          Pregătit pentru o nouă întrebare.
+        }
+      </p>
+    </footer>
+  </section>
+
+  <aside class="copilot-pane" aria-label="Jurnalul pașilor asistentului">
+    <div class="live-head">
+      <div>
+        <p class="badge badge--panel">Asistent</p>
+        <h2>Pași în timp real</h2>
+      </div>
+      <span class="count">{{ liveRows().length }}</span>
+    </div>
+    <ol id="live-feed" class="live-feed" aria-live="polite">
+      @for (row of liveRows(); track row.id) {
+        <li [attr.data-tone]="row.tone">
+          <span class="type">{{ row.typeLabel }}</span>
+          <span class="title">{{ row.title }}</span>
+          @if (row.detail) {
+            <span class="detail">{{ row.detail }}</span>
+          }
+        </li>
+      } @empty {
+        <li class="empty">Pune o întrebare — pașii apar aici pe măsură ce rulează asistentul.</li>
+      }
+    </ol>
+  </aside>
+</main>

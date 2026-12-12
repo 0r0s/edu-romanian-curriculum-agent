@@ -1,0 +1,36 @@
+# Python
+.venv/
+.venv312/
+.myenv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# Env & secrets
+.env
+.env.local
+*.pem
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# App artifacts
+eval_report.json
+
+# Node / Angular (repo root + nested)
+node_modules/
+web-hashbrown/node_modules/
+web-hashbrown/dist/
+web-hashbrown/.angular/
+
+data/raw/ro/test_plan.pdf
+
